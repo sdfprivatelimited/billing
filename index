@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>কসমেটিক স্টোর POS বিলিং</title>
+    <style>
+        :root {
+            --primary: #db2777;
+            --dark: #1e293b;
+            --light: #fdf2f8;
+            --border: #fbcfe8;
+            --success: #16a34a;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #fce7f3; margin: 0; padding: 15px; color: var(--dark); }
+        
+        .container {
+            max-width: 950px;
+            margin: auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(219, 39, 119, 0.1);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .shop-info h1 { margin: 0; color: var(--primary); font-size: 24px; }
+        .shop-info p { margin: 3px 0; font-size: 13px; color: #64748b; }
+        
+        .status-badge {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #fef08a;
+            color: #854d0e;
+            font-weight: 600;
+        }
+        .status-online { background: #dcfce7; color: #166534; }
+
+        .customer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        .input-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+        .input-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        th { background: var(--primary); color: #fff; padding: 10px; text-align: left; font-size: 13px; }
+        td { padding: 8px; border-bottom: 1px solid #f1f5f9; }
+        td input {
+            width: 100%;
+            padding: 7px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+        }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+
+        .btn {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .btn-add { background: var(--primary); color: #fff; }
+        .btn-del { background: #ef4444; color: #fff; padding: 6px 10px; }
+        .btn-save { background: var(--success); color: #fff; }
+        .btn-wa { background: #25D366; color: #fff; }
+
+        .summary-box {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+        .totals {
+            width: 320px;
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .row { display: flex; justify-content: space-between; margin-bottom: 8px; align-items: center; }
+        .row input { width: 85px; padding: 4px; text-align: right; border: 1px solid #cbd5e1; border-radius: 4px; }
+        .grand { font-size: 18px; font-weight: bold; color: var(--primary); border-top: 2px solid var(--primary); padding-top: 8px; }
+
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        @media print {
+            body { background: #fff; padding: 0; }
+            .container { box-shadow: none; max-width: 100%; }
+            .btn, .no-print, .status-badge { display: none !important; }
+            input { border: none !important; background: transparent !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="shop-info">
+            <h1 contenteditable="true">গ্ল্যামার কসমেটিক স্টোর</h1>
+            <p contenteditable="true">স্টেশন রোড, শিলিগুড়ি | ফোন: +91 98765 43210</p>
+        </div>
+        <div style="text-align: right;">
+            <span id="syncStatus" class="status-badge">প্রোডাক্ট লোড হচ্ছে...</span>
+            <p style="margin: 8px 0 0; font-size: 13px;">ইনভয়েস: <strong id="invNo">COS-101</strong></p>
+        </div>
+    </div>
+
+    <div class="customer-grid">
+        <div class="input-group">
+            <label>কাস্টমারের নাম</label>
+            <input type="text" id="custName" placeholder="Walk-in Customer">
+        </div>
+        <div class="input-group">
+            <label>মোবাইল নম্বর</label>
+            <input type="text" id="custPhone" placeholder="10 সংখ্যার নম্বর">
+        </div>
+        <div class="input-group">
+            <label>তারিখ</label>
+            <input type="date" id="invDate">
+        </div>
+    </div>
+
+    <datalist id="productList"></datalist>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 5%;">#</th>
+                <th style="width: 42%;">কসমেটিক প্রোডাক্ট (নাম লিখুন/সিলেক্ট করুন)</th>
+                <th style="width: 15%;">ব্র্যান্ড</th>
+                <th style="width: 10%;" class="text-center">Qty</th>
+                <th style="width: 12%;" class="text-right">দাম (₹)</th>
+                <th style="width: 12%;" class="text-right">মোট (₹)</th>
+                <th style="width: 4%;" class="no-print"></th>
+            </tr>
+        </thead>
+        <tbody id="billBody"></tbody>
+    </table>
+
+    <button class="btn btn-add no-print" onclick="addRow()">+ প্রোডাক্ট যোগ করুন</button>
+
+    <div class="summary-box">
+        <div class="totals">
+            <div class="row">
+                <span>সাব-টোটাল:</span>
+                <span id="subTotal">₹0.00</span>
+            </div>
+            <div class="row">
+                <span>ডিসকাউন্ট (₹):</span>
+                <input type="number" id="discount" value="0" min="0" oninput="calculateTotal()">
+            </div>
+            <div class="row grand">
+                <span>সর্বমোট বিল:</span>
+                <span id="grandTotal">₹0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions no-print">
+        <button class="btn btn-wa" onclick="sendWhatsApp()">WhatsApp বিল</button>
+        <button class="btn btn-save" id="saveBtn" onclick="saveAndPrint()">Google Sheet-এ সেভ ও প্রিন্ট</button>
+    </div>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby8SfCerwyoQHCq07PHnATKrEREGg_dIQ_FvUNqBGgk_GwARaxRLElZiSuXrBiATfsf/exec";
+    
+    let productsDB = [];
+    document.getElementById('invDate').valueAsDate = new Date();
+    let invCounter = localStorage.getItem('cosInvNo') || 101;
+    document.getElementById('invNo').innerText = "COS-" + invCounter;
+
+    async function loadProducts() {
+        try {
+            const res = await fetch(SCRIPT_URL);
+            productsDB = await res.json();
+            
+            const datalist = document.getElementById('productList');
+            datalist.innerHTML = "";
+            productsDB.forEach(p => {
+                const option = document.createElement('option');
+                option.value = p.name;
+                option.label = `${p.brand} - ₹${p.price} (Stock: ${p.stock})`;
+                datalist.appendChild(option);
+            });
+
+            const badge = document.getElementById('syncStatus');
+            badge.innerText = `Google Sheet যুক্ত (${productsDB.length}টি পণ্য)`;
+            badge.classList.add('status-online');
+        } catch (err) {
+            document.getElementById('syncStatus').innerText = "অফলাইন মোড (কানেকশন চেক করুন)";
+        }
+    }
+
+    function addRow() {
+        const tbody = document.getElementById('billBody');
+        const idx = tbody.rows.length + 1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${idx}</td>
+            <td><input type="text" list="productList" class="p-name" placeholder="প্রোডাক্ট খুঁজুন..." onchange="fillProductInfo(this)"></td>
+            <td><input type="text" class="p-brand" readonly placeholder="-"></td>
+            <td><input type="number" class="p-qty text-center" value="1" min="1" oninput="calculateTotal()"></td>
+            <td><input type="number" class="p-rate text-right" value="0" oninput="calculateTotal()"></td>
+            <td class="p-total text-right">0.00</td>
+            <td class="no-print"><button class="btn btn-del" onclick="removeRow(this)">X</button></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function fillProductInfo(input) {
+        const row = input.closest('tr');
+        const found = productsDB.find(p => p.name.toLowerCase() === input.value.toLowerCase());
+        if (found) {
+            row.querySelector('.p-brand').value = found.brand;
+            row.querySelector('.p-rate').value = found.price;
+            calculateTotal();
+        }
+    }
+
+    function removeRow(btn) {
+        if (document.getElementById('billBody').rows.length > 1) {
+            btn.closest('tr').remove();
+            calculateTotal();
+        }
+    }
+
+    function calculateTotal() {
+        let sub = 0;
+        document.querySelectorAll('#billBody tr').forEach((row, i) => {
+            row.cells[0].innerText = i + 1;
+            const qty = parseFloat(row.querySelector('.p-qty').value) || 0;
+            const rate = parseFloat(row.querySelector('.p-rate').value) || 0;
+            const total = qty * rate;
+            row.querySelector('.p-total').innerText = total.toFixed(2);
+            sub += total;
+        });
+
+        const disc = parseFloat(document.getElementById('discount').value) || 0;
+        const grand = Math.max(0, sub - disc);
+
+        document.getElementById('subTotal').innerText = "₹" + sub.toFixed(2);
+        document.getElementById('grandTotal').innerText = "₹" + grand.toFixed(2);
+    }
+
+    async function saveAndPrint() {
+        const saveBtn = document.getElementById('saveBtn');
+        saveBtn.innerText = "সেভ হচ্ছে...";
+        saveBtn.disabled = true;
+
+        const items = [];
+        let summaryArr = [];
+
+        document.querySelectorAll('#billBody tr').forEach(row => {
+            const name = row.querySelector('.p-name').value;
+            const qty = Number(row.querySelector('.p-qty').value);
+            const rate = Number(row.querySelector('.p-rate').value);
+            if (name) {
+                items.push({ name, qty, rate });
+                summaryArr.push(`${name} (${qty})`);
+            }
+        });
+
+        const payload = {
+            invNo: document.getElementById('invNo').innerText,
+            date: document.getElementById('invDate').value,
+            custName: document.getElementById('custName').value || "Walk-in",
+            custPhone: document.getElementById('custPhone').value || "-",
+            itemsSummary: summaryArr.join(", "),
+            grandTotal: document.getElementById('grandTotal').innerText,
+            items: items
+        };
+
+        try {
+            await fetch(SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            localStorage.setItem('cosInvNo', Number(invCounter) + 1);
+            window.print();
+            location.reload();
+        } catch (e) {
+            alert("ডাটা সেভ করতে সমস্যা হয়েছে!");
+            saveBtn.innerText = "Google Sheet-এ সেভ ও প্রিন্ট";
+            saveBtn.disabled = false;
+        }
+    }
+
+    function sendWhatsApp() {
+        const phone = document.getElementById('custPhone').value.trim();
+        if (!phone) return alert("কাস্টমারের মোবাইল নম্বর দিন!");
+        const name = document.getElementById('custName').value || "Customer";
+        const total = document.getElementById('grandTotal').innerText;
+        const inv = document.getElementById('invNo').innerText;
+        
+        const msg = `*গ্ল্যামার কসমেটিক স্টোর*%0Aইনভয়েস: ${inv}%0Aকাস্টমার: ${name}%0Aসর্বমোট বিল: *${total}*%0Aধন্যবাদ!`;
+        window.open(`https://wa.me/91${phone}?text=${msg}`, '_blank');
+    }
+
+    window.onload = () => {
+        addRow();
+        loadProducts();
+    };
+</script>
+</body>
+</html>
