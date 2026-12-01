@@ -29,7 +29,7 @@
         body {
             background: var(--bg);
             color: var(--dark);
-            padding-bottom: 95px;
+            overflow-x: hidden;
             user-select: none;
         }
 
@@ -57,7 +57,9 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            transition: transform 0.15s;
         }
+        .icon-btn:active { transform: scale(0.92); }
         .header-center { text-align: center; }
         .header-center h1 { font-size: 16.5px; font-weight: 800; color: var(--primary); }
         .status-text { font-size: 11px; font-weight: 600; color: #d97706; }
@@ -96,7 +98,7 @@
             height: 100%;
             background: var(--white);
             z-index: 201;
-            transition: 0.28s ease;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             padding: 20px;
             display: flex;
             flex-direction: column;
@@ -125,12 +127,118 @@
         }
         .nav-list li:active { background: var(--primary-soft); color: var(--primary); }
 
-        /* Search & Brand Filter Chips */
-        .top-controls {
+        /* Smooth Page Container & Views */
+        .page-view {
+            display: none;
             max-width: 850px;
             margin: auto;
-            padding: 12px 12px 4px;
+            animation: smoothSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+        .page-view.active {
+            display: block;
+        }
+        @keyframes smoothSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Home Dashboard Banner & Cards */
+        .welcome-banner {
+            margin: 14px 12px 10px;
+            padding: 18px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #db2777, #9d174d);
+            color: var(--white);
+            box-shadow: 0 6px 18px rgba(219, 39, 119, 0.25);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .welcome-banner h2 { font-size: 18px; margin-bottom: 4px; }
+        .welcome-banner p { font-size: 12px; opacity: 0.9; }
+        .banner-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            padding: 8px 12px 24px;
+        }
+        .dash-card {
+            background: var(--white);
+            border-radius: 18px;
+            padding: 18px 14px;
+            border: 1.5px solid var(--border);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .dash-card:active {
+            transform: scale(0.95);
+        }
+        .dash-card.featured {
+            grid-column: span 2;
+            background: linear-gradient(135deg, #fdf2f8, #ffffff);
+            border: 2px solid var(--primary);
+            flex-direction: row;
+            align-items: center;
+            padding: 20px 18px;
+        }
+        .dash-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: #fce7f3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+        .dash-card.featured .dash-icon {
+            width: 54px;
+            height: 54px;
+            font-size: 26px;
+            margin-bottom: 0;
+            margin-right: 14px;
+            background: var(--primary);
+            color: var(--white);
+        }
+        .dash-title { font-size: 15px; font-weight: 800; color: var(--dark); margin-bottom: 3px; }
+        .dash-card.featured .dash-title { font-size: 17px; color: var(--primary); }
+        .dash-sub { font-size: 11.5px; color: var(--gray); }
+        .arrow-pill {
+            margin-left: auto;
+            background: var(--primary);
+            color: var(--white);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Sell Page Controls */
+        #sellPage { padding-bottom: 95px; }
+        .top-controls { padding: 12px 12px 4px; }
         .search-input {
             width: 100%;
             padding: 11px 14px;
@@ -173,8 +281,6 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 10px;
             padding: 8px 12px;
-            max-width: 850px;
-            margin: auto;
         }
         .p-card {
             background: var(--white);
@@ -185,8 +291,9 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: 0.15s;
+            transition: transform 0.15s;
         }
+        .p-card:active { transform: scale(0.97); }
         .p-card.in-cart {
             border-color: var(--primary);
             background: var(--primary-soft);
@@ -230,11 +337,7 @@
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
-        .p-stock {
-            font-size: 11px;
-            color: var(--gray);
-            margin-bottom: 8px;
-        }
+        .p-stock { font-size: 11px; color: var(--gray); margin-bottom: 8px; }
         .p-stock.low { color: #dc2626; font-weight: 600; }
         .p-footer {
             display: flex;
@@ -278,7 +381,7 @@
             padding: 0 3px;
         }
 
-        /* Sticky Bottom Bar */
+        /* Sticky Bottom Bar (Only on Sell Page) */
         .bottom-bar {
             position: fixed;
             bottom: 0;
@@ -306,6 +409,19 @@
             box-shadow: 0 3px 10px rgba(219, 39, 119, 0.3);
         }
 
+        /* Stock View List */
+        .stock-list-wrap { padding: 12px; }
+        .stock-item {
+            background: var(--white);
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+        }
+
         /* Bottom Sheet Modals */
         .modal-bg {
             display: none;
@@ -325,6 +441,11 @@
             padding: 20px;
             max-height: 88vh;
             overflow-y: auto;
+            animation: slideUp 0.25s ease-out;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
         }
         .sheet-head {
             display: flex;
@@ -382,7 +503,7 @@
 
     <!-- Top App Header -->
     <header class="app-header">
-        <button class="icon-btn" onclick="toggleDrawer()">☰</button>
+        <button class="icon-btn" id="headerLeftBtn" onclick="handleLeftBtn()">☰</button>
         <div class="header-center">
             <h1 id="shopTitle">গ্ল্যামার কসমেটিক</h1>
             <span id="syncStatus" class="status-text">● কানেক্ট হচ্ছে...</span>
@@ -399,35 +520,105 @@
                 <p>পরবর্তী ইনভয়েস: <strong id="drawerInv">COS-101</strong></p>
             </div>
             <ul class="nav-list">
-                <li onclick="openAddProdModal(); toggleDrawer();">➕ নতুন প্রোডাক্ট যোগ করুন</li>
-                <li onclick="loadProducts(); toggleDrawer();">🔄 স্টক ও প্রোডাক্ট রিফ্রেশ</li>
-                <li onclick="clearCart(); toggleDrawer();">🗑️ কার্ট খালি করুন</li>
+                <li onclick="switchPage('homePage'); toggleDrawer();">🏠 হোম ড্যাশবোর্ড</li>
+                <li onclick="switchPage('sellPage'); toggleDrawer();">🛍️ Product Sell (বিলিং)</li>
+                <li onclick="openAddProdModal(); toggleDrawer();">➕ নতুন প্রোডাক্ট যোগ</li>
+                <li onclick="switchPage('stockPage'); toggleDrawer();">📦 স্টক তালিকা দেখুন</li>
+                <li onclick="loadProducts(); toggleDrawer();">🔄 ডাটা রিফ্রেশ</li>
                 <li onclick="editShopName()">✏️ দোকানের নাম পরিবর্তন</li>
-                <li onclick="window.open('https://docs.google.com/spreadsheets/u/0/', '_blank')">📊 Google Sheet দেখুন</li>
             </ul>
         </div>
-        <p style="font-size: 11px; color: #94a3b8; text-align: center;">Cosmetic Mobile POS • v3.0</p>
+        <p style="font-size: 11px; color: #94a3b8; text-align: center;">Cosmetic Mobile POS • v4.0</p>
     </aside>
 
-    <!-- Search & Brand Filter Chips -->
-    <div class="top-controls">
-        <input type="text" class="search-input" id="searchInput" placeholder="🔍 প্রোডাক্ট বা ব্র্যান্ডের নাম লিখুন..." oninput="renderProducts()">
-        <div class="brand-chips" id="brandChips">
-            <div class="chip active" onclick="selectBrand('ALL', this)">সব পণ্য</div>
+    <!-- PAGE 1: MAIN HOME DASHBOARD (CARDS) -->
+    <section id="homePage" class="page-view active">
+        <div class="welcome-banner">
+            <div>
+                <h2>স্বাগতম! 👋</h2>
+                <p>আজকের বিলিং ও স্টক পরিচালনা করুন</p>
+            </div>
+            <div class="banner-badge" id="homeProdCount">০টি পণ্য</div>
         </div>
-    </div>
 
-    <!-- Side-by-Side 2 Product Cards Grid -->
-    <main class="product-grid" id="productGrid"></main>
+        <div class="menu-grid">
+            <!-- Main Featured Card: Product Sell -->
+            <div class="dash-card featured" onclick="switchPage('sellPage')">
+                <div class="dash-icon">🛍️</div>
+                <div>
+                    <div class="dash-title">Product Sell (বিলিং)</div>
+                    <div class="dash-sub">কসমেটিক পণ্য বিক্রি করুন ও রিসিট বানান</div>
+                </div>
+                <div class="arrow-pill">➔</div>
+            </div>
 
-    <!-- Sticky Bottom Bill Bar -->
-    <div class="bottom-bar">
-        <div class="bar-left">
-            <small id="itemCountText">০টি পণ্য নির্বাচিত</small>
-            <strong id="barTotalText">₹0.00</strong>
+            <!-- Card 2: Add Product -->
+            <div class="dash-card" onclick="openAddProdModal()">
+                <div class="dash-icon">➕</div>
+                <div>
+                    <div class="dash-title">নতুন প্রোডাক্ট</div>
+                    <div class="dash-sub">নতুন মাল ও দাম যোগ করুন</div>
+                </div>
+            </div>
+
+            <!-- Card 3: Stock List -->
+            <div class="dash-card" onclick="switchPage('stockPage')">
+                <div class="dash-icon">📦</div>
+                <div>
+                    <div class="dash-title">স্টক চেক</div>
+                    <div class="dash-sub">কোন পণ্য কত পিস আছে</div>
+                </div>
+            </div>
+
+            <!-- Card 4: Google Sheet -->
+            <div class="dash-card" onclick="window.open('https://docs.google.com/spreadsheets/u/0/', '_blank')">
+                <div class="dash-icon">📊</div>
+                <div>
+                    <div class="dash-title">Sales রিপোর্ট</div>
+                    <div class="dash-sub">Google Sheet হিসাব দেখুন</div>
+                </div>
+            </div>
+
+            <!-- Card 5: Refresh -->
+            <div class="dash-card" onclick="loadProducts()">
+                <div class="dash-icon">🔄</div>
+                <div>
+                    <div class="dash-title">সিঙ্ক / রিফ্রেশ</div>
+                    <div class="dash-sub">সর্বশেষ স্টক আপডেট করুন</div>
+                </div>
+            </div>
         </div>
-        <button class="btn-checkout" onclick="openCheckout()">বিল তৈরি করুন ➔</button>
-    </div>
+    </section>
+
+    <!-- PAGE 2: PRODUCT SELL PAGE (SMOOTH OPEN) -->
+    <section id="sellPage" class="page-view">
+        <div class="top-controls">
+            <input type="text" class="search-input" id="searchInput" placeholder="🔍 প্রোডাক্ট বা ব্র্যান্ডের নাম খুঁজুন..." oninput="renderProducts()">
+            <div class="brand-chips" id="brandChips">
+                <div class="chip active" onclick="selectBrand('ALL', this)">সব পণ্য</div>
+            </div>
+        </div>
+
+        <!-- 2-Column Side-by-Side Product Cards -->
+        <main class="product-grid" id="productGrid"></main>
+
+        <!-- Sticky Bottom Bill Bar -->
+        <div class="bottom-bar">
+            <div class="bar-left">
+                <small id="itemCountText">০টি পণ্য নির্বাচিত</small>
+                <strong id="barTotalText">₹0.00</strong>
+            </div>
+            <button class="btn-checkout" onclick="openCheckout()">বিল তৈরি করুন ➔</button>
+        </div>
+    </section>
+
+    <!-- PAGE 3: STOCK LIST PAGE -->
+    <section id="stockPage" class="page-view">
+        <div class="stock-list-wrap">
+            <h3 style="margin-bottom: 12px; color: var(--dark);">বর্তমান স্টক তালিকা</h3>
+            <div id="stockListContainer"></div>
+        </div>
+    </section>
 
     <!-- Checkout Bottom Sheet -->
     <div class="modal-bg" id="checkoutModal">
@@ -501,6 +692,7 @@
     let productsDB = [];
     let cart = {};
     let selectedBrand = "ALL";
+    let currentPage = "homePage";
     let invCounter = Number(localStorage.getItem('cosInvNo')) || 101;
 
     const savedShop = localStorage.getItem('cosShopName');
@@ -509,6 +701,31 @@
         document.getElementById('drawerShopName').innerText = savedShop;
     }
     updateInvLabels();
+
+    // Smooth Page Navigation
+    function switchPage(pageId) {
+        currentPage = pageId;
+        document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        const leftBtn = document.getElementById('headerLeftBtn');
+        if (pageId === 'homePage') {
+            leftBtn.innerText = "☰";
+        } else {
+            leftBtn.innerText = "←";
+        }
+
+        if (pageId === 'stockPage') renderStockList();
+    }
+
+    function handleLeftBtn() {
+        if (currentPage === 'homePage') {
+            toggleDrawer();
+        } else {
+            switchPage('homePage');
+        }
+    }
 
     function updateInvLabels() {
         const inv = "COS-" + invCounter;
@@ -561,8 +778,10 @@
                 productsDB = data;
                 pill.innerText = `● অনলাইন (${productsDB.length}টি পণ্য)`;
                 pill.classList.add('online');
+                document.getElementById('homeProdCount').innerText = `${productsDB.length}টি পণ্য`;
                 buildBrandChips();
                 renderProducts();
+                renderStockList();
             }
         } catch (err) {
             pill.innerText = "● কানেকশন এরর (Deploy চেক করুন)";
@@ -631,6 +850,21 @@
             `;
             grid.appendChild(card);
         });
+    }
+
+    function renderStockList() {
+        const container = document.getElementById('stockListContainer');
+        container.innerHTML = productsDB.map(p => `
+            <div class="stock-item">
+                <div>
+                    <strong>${p.name}</strong><br>
+                    <small style="color:var(--gray);">${p.brand} • দাম: ₹${p.price}</small>
+                </div>
+                <span style="font-weight:800; color:${p.stock <= 5 ? '#dc2626' : 'var(--success)'};">
+                    ${p.stock} পিস
+                </span>
+            </div>
+        `).join("");
     }
 
     function addItem(name) {
