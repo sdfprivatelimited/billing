@@ -102,6 +102,7 @@
         .btn-save { background: var(--success); color: #fff; font-size: 15px; }
         .btn-save:disabled { background: #86efac; cursor: not-allowed; }
         .btn-wa { background: #25D366; color: #fff; font-size: 15px; }
+        .btn-new { background: #475569; color: #fff; font-size: 15px; }
 
         .bottom-area {
             display: flex;
@@ -134,7 +135,6 @@
             padding-top: 18px;
         }
 
-        /* Toast Notification */
         #toast {
             visibility: hidden;
             min-width: 260px;
@@ -232,7 +232,8 @@
     </div>
 
     <div class="actions no-print">
-        <button class="btn btn-wa" onclick="sendWhatsApp()">WhatsApp-এ রিসিট পাঠান</button>
+        <button class="btn btn-new" onclick="location.reload()">নতুন বিল</button>
+        <button class="btn btn-wa" onclick="sendWhatsApp()">WhatsApp রিসিট</button>
         <button class="btn btn-save" id="saveBtn" onclick="saveSaleToSheet()">Google Sheet-এ সেভ ও প্রিন্ট</button>
     </div>
 </div>
@@ -240,6 +241,7 @@
 <div id="toast"></div>
 
 <script>
+    // এখানে আপনার Apps Script Web App URL বসান
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby8SfCerwyoQHCq07PHnATKrEREGg_dIQ_FvUNqBGgk_GwARaxRLElZiSuXrBiATfsf/exec";
     
     let productsDB = [];
@@ -251,10 +253,9 @@
         const toast = document.getElementById("toast");
         toast.innerText = msg;
         toast.className = "show";
-        setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3500);
+        setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 4000);
     }
 
-    // Google Sheet থেকে প্রোডাক্ট লোড
     async function loadProducts() {
         const badge = document.getElementById('syncStatus');
         badge.innerText = "প্রোডাক্ট লোড হচ্ছে...";
@@ -341,7 +342,6 @@
         document.getElementById('grandTotal').innerText = "₹" + grand.toFixed(2);
     }
 
-    // বিক্রির ডাটা Google Sheet-এ পাঠানো
     async function saveSaleToSheet() {
         const items = [];
         let summaryArr = [];
@@ -379,7 +379,8 @@
             await fetch(SCRIPT_URL, {
                 method: "POST",
                 mode: "no-cors",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                keepalive: true,
+                headers: { "Content-Type": "text/plain" },
                 body: JSON.stringify(payload)
             });
 
@@ -388,8 +389,9 @@
             
             setTimeout(() => {
                 window.print();
-                location.reload();
-            }, 800);
+                saveBtn.innerText = "Google Sheet-এ সেভ ও প্রিন্ট";
+                saveBtn.disabled = false;
+            }, 2000);
 
         } catch (err) {
             alert("সেভ করতে সমস্যা হয়েছে! ইন্টারনেট কানেকশন চেক করুন।");
